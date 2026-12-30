@@ -1,0 +1,15 @@
+Checks: >
+  -*,
+  clang-analyzer-*,
+  bugprone-*,
+  performance-*,
+  readability-*,
+  -bugprone-easily-swappable-parameters
+
+WarningsAsErrors: ''
+
+HeaderFilterRegex: '.*'
+
+CheckOptions:
+  readability-identifier-length.IgnoredParameterNames: '^[ab]$'
+  readability-identifier-length.IgnoredVariableNames: '^[ab]$'
