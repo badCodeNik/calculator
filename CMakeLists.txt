@@ -12,10 +12,15 @@ message(STATUS "Clang-tidy: ${CLANG_TIDY}")
 
 include(FetchContent)
 
+set(MATH_REPOSITORY "https://github.com/badCodeNik/math-lib.git")
+if(EXISTS "${CMAKE_CURRENT_SOURCE_DIR}/../math-library/.git")
+    set(MATH_REPOSITORY "${CMAKE_CURRENT_SOURCE_DIR}/../math-library")
+endif()
+
 FetchContent_Declare(
         math
-        GIT_REPOSITORY https://github.com/badCodeNik/math-lib.git
-        GIT_TAG main
+        GIT_REPOSITORY "${MATH_REPOSITORY}"
+        GIT_TAG 086436ccf9caaf1248afa57c827698238d5a52dc
 )
 
 FetchContent_MakeAvailable(math)

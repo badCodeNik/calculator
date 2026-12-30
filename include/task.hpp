@@ -1,5 +1,7 @@
 #pragma once
 
+#include "math.hpp"
+
 enum class Operation : unsigned char
 {
     None,
@@ -17,7 +19,7 @@ struct Task
     int b;
     Operation operation;
     int result;
-    bool status;
+    math::OperationResult status;
 };
 
 enum class ParseStatus : unsigned char

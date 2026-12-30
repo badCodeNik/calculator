@@ -5,8 +5,10 @@
 #include <cstdlib>
 #include <cstring>
 #include <errno.h>
+#include <getopt.h>
 #include <limits.h>
 #include <unistd.h>
+
 static bool parseOperation(const char* input, Operation& result)
 {
     if (strcmp(input, "add") == 0)
@@ -47,6 +49,7 @@ static bool parseOperation(const char* input, Operation& result)
 
     return false;
 }
+
 bool parseInt(const char* input, int& result)
 {
     errno = 0;
@@ -79,15 +82,20 @@ bool parseInt(const char* input, int& result)
 
 ParseStatus makeTask(int argc, char* argv[], Task& task)
 {
-    int option;
+    static const option longOptions[] = {
+        {"help", no_argument, nullptr, 'h'},
+        {nullptr, 0, nullptr, 0},
+    };
+    int optionCode;
     const char* secondNumber{nullptr};
 
     bool hasA{};
     bool hasOperation{};
 
-    while ((option = getopt(argc, argv, "a:b:o:h")) != -1)
+    opterr = 0;
+    while ((optionCode = getopt_long(argc, argv, "a:b:o:h", longOptions, nullptr)) != -1)
     {
-        switch (option)
+        switch (optionCode)
         {
         case 'a':
             if (!parseInt(optarg, task.a))
@@ -109,7 +117,6 @@ ParseStatus makeTask(int argc, char* argv[], Task& task)
         case 'h':
             return ParseStatus::Help;
         default:
-            printf("There must have been a mistake");
             return ParseStatus::Error;
         }
     }
@@ -148,7 +155,7 @@ void printHelp()
            "  -a    First number\n"
            "  -b    Second number (optional for factorial)\n"
            "  -o    Operation: add, sub, mul, div, pow, fact\n"
-           "  -h    Show help\n"
+           "  -h, --help    Show help\n"
            "\n"
            "Examples:\n"
            "  calculator -a 10 -b 20 -o add\n"
@@ -160,7 +167,7 @@ void makeCalculate(Task& task)
     switch (task.operation)
     {
     case Operation::None:
-        task.status = false;
+        task.status = math::OperationResult::InvalidOperand;
         break;
     case Operation::Add:
         task.status = math::add(task.a, task.b, task.result);
@@ -185,13 +192,23 @@ void makeCalculate(Task& task)
 
 void printResult(const Task& task)
 {
-    if (task.status)
+    switch (task.status)
     {
+    case math::OperationResult::Success:
         printf("Result: %d\n", task.result);
-    }
-    else
-    {
-        fprintf(stderr, "Something went wrong, try again, or add -h to get instructions \n");
+        break;
+
+    case math::OperationResult::DivisionByZero:
+        fprintf(stderr, "Error: division by zero\n");
+        break;
+
+    case math::OperationResult::Overflow:
+        fprintf(stderr, "Error: integer overflow\n");
+        break;
+
+    case math::OperationResult::InvalidOperand:
+        fprintf(stderr, "Error: invalid operand\n");
+        break;
     }
 }
 
@@ -205,7 +222,7 @@ int applicationRun(int argc, char* argv[])
     case ParseStatus::Success:
         break;
     case ParseStatus::Error:
-        printf("Invalid arguments\n");
+        fprintf(stderr, "Invalid arguments\n");
         printHelp();
         return EXIT_FAILURE;
     case ParseStatus::Help:
@@ -215,5 +232,5 @@ int applicationRun(int argc, char* argv[])
 
     makeCalculate(task);
     printResult(task);
-    return task.status ? EXIT_SUCCESS : EXIT_FAILURE;
+    return task.status == math::OperationResult::Success ? EXIT_SUCCESS : EXIT_FAILURE;
 }
